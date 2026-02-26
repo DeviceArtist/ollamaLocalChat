@@ -5,7 +5,7 @@ import viteLogo from '/vite.svg'
 import Markdown from 'react-markdown'
 import React, { useState, useRef, useEffect } from 'react';
 import { TypeAnimation } from 'react-type-animation';
-import { Input, Button, List, Avatar, Layout, Card, Typography, Space } from 'antd';
+import { Input, Button, Select, Avatar, Layout, Card, Typography, Space } from 'antd';
 import { SendOutlined, UserOutlined, RobotOutlined, GithubOutlined } from '@ant-design/icons';
 import './App.css';
 
@@ -15,6 +15,8 @@ const { Title, Text } = Typography;
 
 export default () => {
   const [id, setId] = useState(0);
+  const [model, setModel] = useState("deepseek-r1:1.5b");
+  const [models, setModels] = useState([]);
   const [messages, setMessages] = useState([
     {
       id: id,
@@ -35,11 +37,34 @@ export default () => {
     scrollToBottom();
   }, [messages]);
 
+  const list = async () => {
+    const res = await ollama.list();
+
+    const arr = []
+
+    res.models.forEach(item => {
+      arr.push({
+        value: item.name,
+        label: item.name
+      })
+    })
+    setModels(arr);
+    if (arr.length > 0) {
+      setModel(arr[0].value);
+    }
+  }
+
+  useEffect(() => {
+    list();
+  }, [])
+
   const handleSend = async () => {
     if (inputValue.trim() === '') return;
 
+
+
     const newMessage = {
-      id: id + 1,
+      id: id,
       text: inputValue,
       sender: 'user',
       timestamp: new Date().toLocaleTimeString()
@@ -49,17 +74,19 @@ export default () => {
     setInputValue('');
 
     const botResponse = {
-      id: id + 1,
+      id: id + 2,
       text: "",
       sender: 'bot',
       timestamp: new Date().toLocaleTimeString()
     };
 
+    setId(pre => pre + 2);
+
     setMessages(prev => [...prev, botResponse]);
 
     const message = { role: 'user', content: inputValue }
     const response = await ollama.chat({
-      model: 'deepseek-r1:1.5b',
+      model: model,
       messages: [message],
       stream: true,
     })
@@ -104,7 +131,14 @@ export default () => {
 
   return (
     <Layout className="layout">
-      <Header className="header"></Header>
+      <Header className="header">
+        <Select
+          value={model}
+          style={{ width: 200 }}
+          onChange={(value) => setModel(value)}
+          options={models}
+        />
+      </Header>
       <Content className="content">
         <Card className="chat-card">
           <Space size={20} style={{ width: "100%" }} orientation="vertical" className="messages-container">
