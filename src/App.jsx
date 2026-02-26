@@ -18,7 +18,7 @@ export default () => {
   const [messages, setMessages] = useState([
     {
       id: id,
-      text: 'Hello! How can I assist you today? 😊',
+      text: "Hello! what you're asking? i'm here to help!😊",
       sender: 'bot',
       timestamp: new Date().toLocaleTimeString()
     }
