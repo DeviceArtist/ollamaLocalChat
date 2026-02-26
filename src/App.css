@@ -1,20 +1,15 @@
-
 .layout {
   min-height: 100vh;
+  background: none;
 }
 
 .header {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 0 20px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+  background: none;
 }
 
 .content {
-  padding: 24px;
-  background: #f0f2f5;
+  background: none;
+  border: none;
 }
 
 .chat-card {
@@ -38,19 +33,15 @@
   padding: 12px 0 !important;
 }
 
-.message-item.user {
-  flex-direction: row-reverse;
-}
-
 .message-content {
   display: flex;
   align-items: flex-start;
   gap: 12px;
-  max-width: 80%;
 }
 
-.message-item.user .message-content {
-  flex-direction: row-reverse;
+.message-wapper {
+  flex: 1;
+  display: contents;
 }
 
 .message-text {
@@ -61,9 +52,21 @@
   position: relative;
 }
 
-.message-item.user .message-text {
-  background: #1890ff;
+.message-content.user {
+  flex-direction: row-reverse;
+}
+
+.message-content.user .message-text {
+  background-color: burlywood;
   color: white;
+}
+
+.ant-avatar.bot {
+  background-color: chocolate;
+}
+
+.ant-avatar.user {
+  background-color: thistle;
 }
 
 .timestamp {
@@ -71,26 +74,18 @@
   text-align: right;
 }
 
-.input-container {
-  display: flex;
-  gap: 12px;
-  align-items: flex-end;
-}
-
-.message-input {
-  flex: 1;
-}
 
 .send-button {
   height: auto;
   padding: 0 24px;
+  margin-left: -1px;
+  z-index: -1;
 }
 
 .footer {
   text-align: center;
-  background: #ffffff;
+  background: none;
   padding: 20px;
-  border-top: 1px solid #e8e8e8;
 }
 
 /* 滚动条样式 */
@@ -117,20 +112,20 @@
   .content {
     padding: 12px;
   }
-  
+
   .chat-card {
     margin: 0;
   }
-  
+
   .messages-container {
     height: 400px;
     padding: 15px;
   }
-  
+
   .message-content {
     max-width: 90%;
   }
-  
+
   .input-container {
     flex-direction: column;
     gap: 8px;

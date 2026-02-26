@@ -2,25 +2,27 @@
 import ollama from 'ollama/browser'
 import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
-import './App.css'
+import Markdown from 'react-markdown'
 import React, { useState, useRef, useEffect } from 'react';
-import { Input, Button, List, Avatar, Layout, Card, Typography } from 'antd';
-import { SendOutlined, UserOutlined, RobotOutlined } from '@ant-design/icons';
+import { Input, Button, List, Avatar, Layout, Card, Typography, Space } from 'antd';
+import { SendOutlined, UserOutlined, RobotOutlined, GithubOutlined } from '@ant-design/icons';
 import './App.css';
 
 const { Header, Content, Footer } = Layout;
 const { TextArea } = Input;
 const { Title, Text } = Typography;
 
-const App = () => {
+export default () => {
+  const [id, setId] = useState(0);
   const [messages, setMessages] = useState([
     {
-      id: 1,
-      text: '你好！欢迎使用聊天应用。在这里你可以与我进行对话。',
+      id: id,
+      text: 'Hello! How can I assist you today? 😊',
       sender: 'bot',
       timestamp: new Date().toLocaleTimeString()
     }
   ]);
+
   const [inputValue, setInputValue] = useState('');
   const messagesEndRef = useRef(null);
 
@@ -36,7 +38,7 @@ const App = () => {
     if (inputValue.trim() === '') return;
 
     const newMessage = {
-      id: messages.length + 1,
+      id: id + 1,
       text: inputValue,
       sender: 'user',
       timestamp: new Date().toLocaleTimeString()
@@ -45,37 +47,63 @@ const App = () => {
     setMessages([...messages, newMessage]);
     setInputValue('');
 
-    const message = { role: 'user', content: inputValue }
-    // const response = await ollama.chat({
-    //   model: 'deepseek-r1:1.5b',
-    //   messages: [message],
-    //   stream: true,
-    // })
-    // for await (const part of response) {
-    //   const botResponse = {
-    //     id: messages.length + 2,
-    //     text: part.message.content,
-    //     sender: 'bot',
-    //     timestamp: new Date().toLocaleTimeString()
-    //   };
-
-    //   setMessages(prev => [...prev, botResponse]);
-    // }
-    const response = await ollama.chat({
-      model: 'deepseek-r1:1.5b',
-      messages: [message],
-      stream: false,
-    })
-
-
     const botResponse = {
-      id: messages.length + 2,
-      text: response.message.content,
+      id: id + 1,
+      text: "typing...",
       sender: 'bot',
       timestamp: new Date().toLocaleTimeString()
     };
 
     setMessages(prev => [...prev, botResponse]);
+
+    const message = { role: 'user', content: inputValue }
+    const response = await ollama.chat({
+      model: 'deepseek-r1:1.5b',
+      messages: [message],
+      stream: true,
+    })
+
+    setMessages(prev => {
+      if (prev.length === 0) return prev;
+
+      const updatedMessages = [...prev];
+      const lastIndex = updatedMessages.length - 1;
+      updatedMessages[lastIndex] = {
+        ...updatedMessages[lastIndex],
+        text: ""
+      };
+
+      return updatedMessages;
+    });
+
+    for await (const part of response) {
+      setMessages(prev => {
+        if (prev.length === 0) return prev;
+
+        const updatedMessages = [...prev];
+        const lastIndex = updatedMessages.length - 1;
+        updatedMessages[lastIndex] = {
+          ...updatedMessages[lastIndex],
+          text: updatedMessages[lastIndex].text + part.message.content
+        };
+
+        return updatedMessages;
+      });
+    }
+    // const response = await ollama.chat({
+    //   model: 'deepseek-r1:1.5b',
+    //   messages: [message],
+    //   stream: false,
+    // })
+
+    // const botResponse = {
+    //   id: id + 1,
+    //   text: response.message.content,
+    //   sender: 'bot',
+    //   timestamp: new Date().toLocaleTimeString()
+    // };
+
+    // setMessages(prev => [...prev, botResponse]);
 
   };
 
@@ -88,45 +116,40 @@ const App = () => {
 
   return (
     <Layout className="layout">
-      <Header className="header">
-        <Title level={3} style={{ color: 'white', margin: 0 }}>
-          Chat
-        </Title>
-      </Header>
+      <Header className="header"></Header>
       <Content className="content">
         <Card className="chat-card">
-          <div className="messages-container">
-            <List
-              dataSource={messages}
-              renderItem={item => (
-                <List.Item className={`message-item ${item.sender}`}>
-                  <div className="message-content">
-                    <Avatar
-                      icon={item.sender === 'user' ? <UserOutlined /> : <RobotOutlined />}
-                      className={item.sender}
-                    />
-                    <div className="message-text">
-                      <Text>{item.text}</Text>
-                      <div className="timestamp">
-                        <Text type="secondary" style={{ fontSize: '12px' }}>
-                          {item.timestamp}
-                        </Text>
-                      </div>
+          <Space size={20} style={{ width: "100%" }} orientation="vertical" className="messages-container">
+            {messages.map(item => {
+              return <div className={`message-content ${item.sender}`}>
+                <Avatar
+                  size={32}
+                  icon={item.sender === 'user' ? <UserOutlined /> : <GithubOutlined />}
+                  className={item.sender}
+                />
+                <div className='message-wapper'>
+                  <div className="message-text">
+                    {/* <Text>{item.text}</Text> */}
+                    <Markdown>{item.text}</Markdown>
+                    <div className="timestamp">
+                      <Text type="secondary" style={{ fontSize: '12px' }}>
+                        {item.timestamp}
+                      </Text>
                     </div>
                   </div>
-                </List.Item>
-              )}
-            />
+                </div>
+              </div>
+            })}
             <div ref={messagesEndRef} />
-          </div>
-          <div className="input-container">
+          </Space>
+          <Space.Compact style={{ width: "100%" }}>
             <TextArea
+              style={{ borderRadius: "10px 0 0 10px" }}
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
               onPressEnter={handleKeyPress}
-              placeholder="输入消息..."
+              placeholder="typing here..."
               autoSize={{ minRows: 2, maxRows: 4 }}
-              className="message-input"
             />
             <Button
               type="primary"
@@ -134,17 +157,13 @@ const App = () => {
               onClick={handleSend}
               className="send-button"
               disabled={inputValue.trim() === ''}
-            >
-              发送
-            </Button>
-          </div>
+            />
+          </Space.Compact>
         </Card>
       </Content>
       <Footer className="footer">
-        <Text type="secondary">© 2026</Text>
+        <Text type="secondary">© 2026 Content generated by AI</Text>
       </Footer>
     </Layout>
   );
 };
-
-export default App;
