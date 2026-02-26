@@ -4,6 +4,7 @@ import reactLogo from './assets/react.svg'
 import viteLogo from '/vite.svg'
 import Markdown from 'react-markdown'
 import React, { useState, useRef, useEffect } from 'react';
+import { TypeAnimation } from 'react-type-animation';
 import { Input, Button, List, Avatar, Layout, Card, Typography, Space } from 'antd';
 import { SendOutlined, UserOutlined, RobotOutlined, GithubOutlined } from '@ant-design/icons';
 import './App.css';
@@ -49,7 +50,7 @@ export default () => {
 
     const botResponse = {
       id: id + 1,
-      text: "typing...",
+      text: "",
       sender: 'bot',
       timestamp: new Date().toLocaleTimeString()
     };
@@ -62,19 +63,6 @@ export default () => {
       messages: [message],
       stream: true,
     })
-
-    setMessages(prev => {
-      if (prev.length === 0) return prev;
-
-      const updatedMessages = [...prev];
-      const lastIndex = updatedMessages.length - 1;
-      updatedMessages[lastIndex] = {
-        ...updatedMessages[lastIndex],
-        text: ""
-      };
-
-      return updatedMessages;
-    });
 
     for await (const part of response) {
       setMessages(prev => {
@@ -130,6 +118,16 @@ export default () => {
                 <div className='message-wapper'>
                   <div className="message-text">
                     {/* <Text>{item.text}</Text> */}
+                    {item.text.length === 0 && <TypeAnimation
+                      sequence={[
+                        ".", 1000,
+                        "..", 1000,
+                        "...", 1000,
+                      ]}
+                      speed={50}
+                      repeat={Infinity}
+                      style={{ fontSize: '12px' }}
+                    />}
                     <Markdown>{item.text}</Markdown>
                     <div className="timestamp">
                       <Text type="secondary" style={{ fontSize: '12px' }}>
